@@ -1,4 +1,4 @@
-const cacheName = 'filament-studio-v0.1.2-ui2';
+const cacheName = 'filament-studio-v0.1.2-ui3';
 const paths = [
   './',
   './app.js',
@@ -72,17 +72,15 @@ self.addEventListener('fetch', (event) => {
     }
     return;
   }
-  if (event.request.mode === 'navigate' && url.pathname === '/')
-    event.respondWith(
-      fetch(event.request).catch(
-        async () => (await (await caches.open(cacheName)).match('./')) || Response.error(),
-      ),
-    );
-  else if (paths.some((p) => new URL(p, location.href).pathname === url.pathname))
+  // Serve the HTML and modules from the same release while an update is waiting.
+  const shellNavigation = event.request.mode === 'navigate' && url.pathname === '/';
+  if (shellNavigation || paths.some((p) => new URL(p, location.href).pathname === url.pathname))
     event.respondWith(
       caches
         .open(cacheName)
-        .then((c) => c.match(event.request))
-        .then((r) => r || fetch(event.request)),
+        .then((cache) =>
+          cache.match(shellNavigation ? './' : event.request, { ignoreSearch: true }),
+        )
+        .then((response) => response || fetch(event.request)),
     );
 });
