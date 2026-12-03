@@ -270,12 +270,6 @@ aside {
   letter-spacing: 0.09em;
   margin-top: 3px;
 }
-.local {
-  margin-top: auto;
-  padding-left: 9px;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
 nav {
   display: grid;
   gap: 4px;
@@ -609,10 +603,6 @@ video,
     width: 32px;
     height: 32px;
   }
-  .local {
-    margin: 4px 0 0;
-    padding: 0;
-  }
   nav {
     position: fixed;
     z-index: 4;
@@ -808,33 +798,11 @@ video,
   flex: none;
 }
 
-.brand-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
 .brand {
   min-width: 0;
 }
 .brand img {
   flex: none;
-}
-.brand-meta {
-  display: grid;
-  gap: 3px;
-  text-align: right;
-  white-space: nowrap;
-  color: var(--muted);
-  font-size: 0.625rem;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-}
-.brand-meta span:first-child {
-  font-size: 0.72rem;
-  color: var(--primary);
-  font-weight: 650;
 }
 .dry-summary {
   font-size: 0.84rem;
@@ -905,6 +873,9 @@ video,
   .brand-header .brand img {
     width: 32px;
     height: 32px;
+  }
+  .brand-meta {
+    margin-inline-start: calc(32px + var(--space-sm));
   }
   .brand-header .brand > span {
     font-size: 0.9rem;
@@ -986,6 +957,7 @@ textarea {
   resize: vertical;
 }
 .brand-header {
+  display: flex;
   align-items: flex-start;
   flex-direction: column;
   gap: var(--space-sm);
@@ -1272,11 +1244,6 @@ video {
     min-height: 64px;
     font-size: var(--font-caption);
   }
-  .local {
-    padding: 0;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
   main {
     padding: var(--space-2xl) var(--space-xl);
   }
@@ -1292,13 +1259,15 @@ video {
     padding-inline: max(16px, env(safe-area-inset-left));
   }
   .brand-header {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+    gap: var(--space-md);
   }
   .brand-meta {
     flex-direction: column;
     align-items: flex-end;
-    gap: 0;
+    gap: var(--space-xs);
     text-align: end;
   }
   .brand small {
@@ -1386,5 +1355,42 @@ video {
     animation-duration: 0s !important;
     transition-duration: 0s !important;
     scroll-behavior: auto !important;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  inset: var(--space-sm) auto auto var(--space-sm);
+  z-index: 5;
+  padding: var(--space-md);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transform: translateY(calc(-100% - var(--space-lg)));
+}
+.skip-link:focus {
+  transform: none;
+}
+.about-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+nav a {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+html {
+  scroll-padding-block-end: calc(88px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 599px) {
+  :lang(sv) nav {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(
+        0,
+        1.5fr
+      );
+  }
+  :lang(sv) nav a {
+    padding-inline: 0;
   }
 }

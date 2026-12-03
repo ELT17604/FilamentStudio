@@ -1,4 +1,10 @@
 export default {
+  关于: 'About',
+  '记录 3D 打印耗材的库存、存放位置和烘干历史。':
+    'Track 3D printing filament, storage locations, and drying history.',
+  '在 GitHub 上查看项目': 'View project on GitHub',
+  跳到主要内容: 'Skip to main content',
+
   首页: 'Home',
   库存: 'Inventory',
   位置: 'Locations',
@@ -13,7 +19,6 @@ export default {
   跟随系统: 'System language',
   '仅保存在此设备。': 'Saved on this device.',
   耗材工作室: 'Filament workspace',
-  设备本地存储: 'Device storage',
   主导航: 'Main navigation',
   正在打开库存: 'Opening inventory',
   关闭: 'Close',

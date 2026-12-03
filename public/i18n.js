@@ -1,16 +1,17 @@
 import en from './en.js';
 import ja from './ja.js';
+import sv from './sv.js';
 
 const storageKey = 'filament-language';
-const messages = { en, ja };
-const supported = ['zh-CN', 'en', 'ja'];
+const messages = { en, ja, sv };
+const supported = ['zh-CN', ...Object.keys(messages)];
 
 export function resolveLocale(preference, browserLocales = []) {
   if (supported.includes(preference)) return preference;
   for (const tag of browserLocales) {
     const language = tag.toLowerCase().split('-')[0];
     if (language === 'zh') return 'zh-CN';
-    if (language === 'en' || language === 'ja') return language;
+    if (Object.hasOwn(messages, language)) return language;
   }
   return 'en';
 }
@@ -29,7 +30,7 @@ export function languagePreference() {
 let preferenceOverride;
 let locale = resolveLocale(
   languagePreference(),
-  globalThis.navigator?.languages ?? [globalThis.navigator?.language ?? ''],
+  typeof document === 'undefined' ? [] : (navigator.languages ?? [navigator.language]),
 );
 
 export const currentLocale = () => locale;

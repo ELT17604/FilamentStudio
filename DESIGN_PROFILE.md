@@ -1,26 +1,42 @@
-# Filament Studio UI design profile
+# Filament Studio 设计档案与审核
 
-Baseline: ELT Group Global UI Design System v1.0.0 (2026-12-03).
+基准为 2026-12-03 的 ELT Group Global UI Design System v1.0.0。项目采用轻量级 Web / PWA 方案，生产入口是 Cloudflare Pages。现有五个导航入口和材料指南沿用原有的页面结构。
 
-- Platform: dependency-free Web / PWA, existing five destinations and contextual dialogs.
-- Framework: existing complete product navigation with lightweight CSS-variable implementation.
-- Density: editorial overview, compact inventory and statistics, technical material reference.
-- Palette: existing muted sage, warm neutral surfaces, separate light/dark semantic roles.
-- Typography: system UI with CJK fallbacks; tabular numeric data.
-- Shape: 8/12/16/20/24px, capsules reserved for status/progress and selected mobile icons.
-- Icons: existing consistent outlined SVGs; spool logo redrawn as SVG from the existing mark.
-- Navigation: desktop sidebar, tablet rail, mobile bottom navigation; routes unchanged.
-- Appearance: system by default, local-only manual light/dark setting alongside language.
-- Localization: existing zh-CN/en/ja catalogs retained; only new appearance labels translated.
-- Version: 0.1.2 remains unchanged. Service-worker cache revision is UI-only.
-- Accessibility: native controls, labeled dialog, keyboard focus, reduced motion, 44px touch target aim.
-- Scope: no inventory, guide data, account, API, sync, import/export, routing, or deployment redesign.
+## 逐章审核
 
-## Verification gate
+| 规范          | Filament Studio 审核结果                                                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1 目的与范围  | 覆盖网站框架、库存、位置、统计、材料指南、设置与相关弹窗。                                                                                                         |
+| 2 优先级      | 保留库存、同步和恢复行为。在 UI 上明确数据为空、搜索无结果和危险操作。                                                                                             |
+| 3 设计身份    | 延续暖中性色与低饱和度主色。首页提供概览，库存与统计采用较高的信息密度。按要求移除品牌区重复的本地存储说明。                                                       |
+| 4 平台策略    | 继续使用原生表单、对话框、链接、浏览器主题和语言偏好。                                                                                                             |
+| 5 主题与色彩  | 浅色和深色均有独立的表面、文字、边界、焦点和状态色。默认跟随系统，设置页可覆盖。                                                                                   |
+| 6 排版        | 系统无衬线字体覆盖中英日瑞，保留字号与等宽数字规则。窄屏调整瑞典语导航列宽。                                                                                       |
+| 7 响应式      | 桌面侧栏、平板导航栏、手机底栏。手机品牌和版本分列，桌面将版本与品牌文字对齐。                                                                                     |
+| 8 形状和材质  | 保留统一圆角、表面层级与弹窗阴影。当前界面以实色表面为主。                                                                                                         |
+| 9 图标和资产  | 沿用线性 SVG 功能图标和卷盘标记。排序图标有与位置对应的可访问名称。                                                                                                |
+| 10 导航       | 保留路由和选中标记。增加跳至主要内容的入口，路由变化时将焦点移至主内容。                                                                                           |
+| 11 基础组件   | 保留共享按钮、输入和空态渲染。弹窗切换时定位到标题，筛选重绘后恢复焦点。回收和替换备份确认使用危险样式。                                                           |
+| 12 表单       | 现有标签、单位、原生验证和折叠高级选项继续使用。提交期间禁用提交按钮，弹窗错误通过实时区域反馈。                                                                   |
+| 13 阅读体验   | 材料指南沿用 HTML 标题、定义列表与资料链接。网站当前无 Markdown 编辑器。                                                                                           |
+| 14 数据可视化 | 统计继续使用文本与数值展示材料分布，区分零值与数据不足。进度条带文本和数值语义。                                                                                   |
+| 15 动效       | 继续使用 CSS 时长和系统减少动态效果设置。网页当前无操作音效和触觉功能。                                                                                            |
+| 16 国际化     | 新增瑞典语，支持系统识别与手动选择。校验四种语言的资源键和瑞典语模板标记。重量按语言格式化。瑞典语以机器翻译为底稿，已修订抽查发现的术语与句式，仍需母语全文审校。 |
+| 17 无障碍     | 增加跳转入口、焦点管理和部分状态播报。已执行键盘、自动化无障碍和响应式检查，辅助技术实机检查待完成。                                                               |
+| 18 品牌与版本 | 设置底部增加「关于」，含项目标记、简介、v0.1.2、版权与真实仓库链接。保留现有 PWA 更新机制。                                                                        |
+| 19 Token 工程 | 延续 CSS 自定义属性和语义色。项目直接发布静态资源，采用轻量实现。                                                                                                  |
+| 20 项目档案   | 本文件记录平台、视觉规则、组件行为和验收证据。                                                                                                                     |
+| 21 工程执行   | 沿用现有模块与原生控件，运行时依赖维持原有配置。                                                                                                                   |
+| 22 质量门禁   | 按小型项目验收。覆盖五个主页面和有库存的材料指南流程，验证结果和缺口见下文。                                                                                       |
+| 23 治理与版本 | 保持公开版本 v0.1.2，更新 Service Worker 的 UI 缓存修订，缓存新增语言资源。                                                                                        |
+| 24 交付清单   | 检查主要页面、两种主题、四种语言、浏览器核心流程与离线读取。                                                                                                       |
+| 25 执行摘要   | 将适用条款映射到上述条目，沿用项目既有信息架构。                                                                                                                   |
+| 26 参考资料   | 此章是参考资料索引，Web 项目以相关平台的规范为审查依据。                                                                                                           |
 
-Source-level changes only; check existing CI, then compare screenshots for home, inventory,
-locations, statistics, settings, material guide and all dialogs at phone/tablet/desktop widths,
-in all existing languages and both themes. Check keyboard focus, zoom, offline PWA upgrade,
-camera and import flows with non-production test data before merging. Swedish translation
-and expanded About content are outside the requested UI-only scope. No claim of WCAG
-conformance or completed browser verification is made.
+## 验证记录
+
+- 项目测试 8 项通过，覆盖语言资源、材料指南、同步与 API 数据完整性。
+- 本机 Chromium 检查 120 个页面组合。覆盖 320、768、1440 CSS px，浅色和深色，简中、英文、日文和瑞典语，以及五个主页面。检查全页横向溢出、标题区边界、筛选后焦点和 Escape 关闭弹窗。瑞典语和桌面英文页面另跑 axe 规则。对手机、平板、桌面截图抽查。
+- 使用隔离的浏览器存储，在 320×800、568×320、1440×900 和 1920×1080 下验证新增卷盘、搜索空态、材料指南、主题与语言持久化、JSON 备份导出及恢复预览、PWA 缓存离线重开。材料指南通过所执行的 axe 规则。
+- 视觉变化集中在品牌区对齐、窄屏瑞典语导航、库存空态和设置「关于」。现有色板、页面布局和卷盘组件继续使用。
+- 当前检查未发现阻断发布的问题。待验证项目包括 VoiceOver、TalkBack、移动设备软键盘与摄像头实机、旧缓存升级、生产部署与现场 Core Web Vitals。上述本机测试未使用生产账号和设备，不能据此确认完整的 WCAG 2.2 AA 或规范符合性。

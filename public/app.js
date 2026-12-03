@@ -90,7 +90,14 @@ const reel = (s) =>
   '"' +
   (s ? ' style="--c:' + escapeHtml(s.color) + '"' : '') +
   '></div>';
-const grams = (n) => (n >= 1000 ? (n / 1000).toFixed(2).replace(/\.?0+$/, '') + ' kg' : n + ' g');
+const grams = (n) => {
+  const unit = n >= 1000 ? 'kilogram' : 'gram';
+  return new Intl.NumberFormat(currentLocale(), {
+    style: 'unit',
+    unit,
+    maximumFractionDigits: 2,
+  }).format(n >= 1000 ? n / 1000 : n);
+};
 const pct = (s) => Math.round((s.remaining / s.weight) * 100);
 const date = (x) =>
   x ? new Date(x).toLocaleString(currentLocale(), { hour12: false }) : t('尚未记录');
@@ -188,9 +195,12 @@ async function save(change, ok = t('已保存')) {
 function sheet(title, body) {
   stopCamera();
   panel.innerHTML = sectionHeading(title, button(t('关闭'), 'close')) + body;
-  panel.querySelector('h2').id = 'panel-title';
+  const heading = panel.querySelector('h2');
+  heading.id = 'panel-title';
+  heading.tabIndex = -1;
   panel.setAttribute('aria-labelledby', 'panel-title');
   if (!panel.open) panel.showModal();
+  heading.focus();
 }
 function form(title, kind, body, key = '', label = t('保存')) {
   sheet(
@@ -345,7 +355,13 @@ function stock() {
       button(t('＋ 新增'), 'new', '', 'primary'),
     ) +
     '<div class="filters">' +
-    field(t('搜索'), 'search', query, 'search', 'placeholder="品牌、材料或颜色"') +
+    field(
+      t('搜索'),
+      'search',
+      query,
+      'search',
+      `placeholder="${escapeHtml(t('品牌、材料或颜色'))}"`,
+    ) +
     select(
       t('材料大类'),
       'filter-material',
@@ -366,7 +382,11 @@ function stock() {
           .join(''),
     ) +
     '</div><div id="stock-results">' +
-    (list.length ? grid(list.slice().reverse().map(card)) : emptyState(t('暂无符合条件的卷盘'))) +
+    (list.length
+      ? grid(list.slice().reverse().map(card))
+      : state.data.spools.length || query || stockStatus || material || selectedPlace
+        ? emptyState(t('暂无符合条件的卷盘'))
+        : emptyState(t('还没有库存'), '', button(t('新增第一卷'), 'new', '', 'primary'))) +
     '</div>'
   );
 }
@@ -508,6 +528,7 @@ function settings() {
             ['zh-CN', '简体中文'],
             ['en', 'English'],
             ['ja', '日本語'],
+            ['sv', 'Svenska'],
           ]
             .map(([value, label]) => option(value, label, languagePreference()))
             .join(''),
@@ -522,7 +543,7 @@ function settings() {
         '</section>',
       t('<section class="card stack"><h2>云同步') +
         (account ? ' · ' + escapeHtml(account.name) : '') +
-        '</h2><p class="muted" id="sync-state">' +
+        '</h2><p class="muted" id="sync-state" role="status">' +
         escapeHtml(t(message) || t('登录后可在设备之间同步库存。')) +
         '</p>' +
         actions(
@@ -561,6 +582,17 @@ function settings() {
         t(' 天</p>') +
         actions(button(t('编辑规则'), 'rules'), button(t('提醒中心'), 'alerts')) +
         '<a href="https://cdn1.bambulab.com/filament/filament-guide/bcv8wbl4hj/filament-guide-en.pdf" target="_blank" rel="noreferrer">Bambu Lab Filament Guide ↗</a></section>',
+      '<section class="card stack about"><h2>' +
+        t('关于') +
+        '</h2>' +
+        '<div class="about-brand"><img src="./logo.svg" width="40" height="40" alt=""><strong>Filament Studio</strong></div>' +
+        '<p class="muted">' +
+        t('记录 3D 打印耗材的库存、存放位置和烘干历史。') +
+        '</p>' +
+        '<p class="muted">v0.1.2 · ©2026 ELT Group</p>' +
+        '<a href="https://github.com/ELT17604/FilamentStudio">' +
+        t('在 GitHub 上查看项目') +
+        '</a></section>',
     ])
   );
 }
@@ -568,8 +600,10 @@ function render() {
   if (!state) return;
   document.documentElement.lang = currentLocale();
   $('#brand-description').textContent = t('耗材工作室');
-  $('#local-description').textContent = '● ' + t('设备本地存储');
+  $('.skip-link').textContent = t('跳到主要内容');
   $('#nav').setAttribute('aria-label', t('主导航'));
+  const focused = document.activeElement;
+  const filterName = focused?.name?.startsWith('filter-') ? focused.name : null;
   const [route, ref] = location.hash.slice(1).split('/');
   const p = route === 'guide' ? 'stock' : Object.hasOwn(labels, route) ? route : 'home';
   $('#nav').innerHTML = Object.entries(labels)
@@ -590,6 +624,8 @@ function render() {
   main.removeAttribute('aria-busy');
   main.dataset.page = selected ? 'guide' : p;
   main.innerHTML = selected ? guidePage(selected) : { home, stock, places, stats, settings }[p]();
+  if (filterName)
+    main.querySelector(`[name=${CSS.escape(filterName)}]`)?.focus({ preventScroll: true });
 }
 const optionsDamp = (value) =>
   option('no', t('未标记'), value ? 'yes' : 'no') +
@@ -1291,7 +1327,7 @@ function showConflict() {
         ...(cloud ? [button(t('用云端恢复本机'), 'resolve', 'remote')] : []),
         button(t('用本机覆盖云端'), 'resolve', 'local'),
       ) +
-      '<p class="alert" id="form-error"></p></div>',
+      '<p class="alert" id="form-error" role="alert"></p></div>',
   );
 }
 async function resolve(mode) {
@@ -1379,14 +1415,14 @@ function pick(source, x = 0.5, y = 0.5) {
   $('[name=color]').value = $('[name=hex]').value = '#' + rgb;
   toast(t('已取色 #') + rgb);
 }
-function confirm(title, text, action, key) {
+function confirm(title, text, action, key, emphasis = 'primary') {
   sheet(
     title,
     '<div class="stack"><p>' +
       text +
       '</p>' +
-      actions(button(t('取消'), 'close'), button(t('确认'), 'confirm-' + action, key, 'primary')) +
-      '<p class="alert" id="form-error"></p></div>',
+      actions(button(t('取消'), 'close'), button(t('确认'), 'confirm-' + action, key, emphasis)) +
+      '<p class="alert" id="form-error" role="alert"></p></div>',
   );
 }
 const acts = {
@@ -1573,7 +1609,8 @@ const acts = {
         ),
     ),
   archive: (k) => confirm(t('归档卷盘'), t('将卷盘移出当前库存并保留历史。'), 'archive', k),
-  trash: (k) => confirm(t('移到回收站'), t('可通过库存中的「已删除」筛选恢复。'), 'trash', k),
+  trash: (k) =>
+    confirm(t('移到回收站'), t('可通过库存中的「已删除」筛选恢复。'), 'trash', k, 'danger'),
   'confirm-archive': (k) => setStatus(k, '已归档'),
   'confirm-trash': (k) => setStatus(k, '已删除'),
   recover: (k) =>
@@ -1585,7 +1622,7 @@ const acts = {
   summary: () =>
     sheet(
       t('库存总结'),
-      '<textarea id="summary" rows="7" readonly>' +
+      '<textarea id="summary" aria-labelledby="panel-title" rows="7" readonly>' +
         escapeHtml(summary()) +
         '</textarea>' +
         actions(button(t('复制总结'), 'copy-summary'), button(t('导出库存 CSV'), 'csv')),
@@ -1640,7 +1677,8 @@ const acts = {
   },
   'merge-backup': () =>
     save((d) => Object.assign(d, mergeImportedInventory(d, backupData)), t('已合并备份')),
-  'replace-backup': () => confirm(t('替换设备库存'), t('替换前会在本机保留快照。'), 'backup'),
+  'replace-backup': () =>
+    confirm(t('替换设备库存'), t('替换前会在本机保留快照。'), 'backup', '', 'danger'),
   'confirm-backup': async () => {
     state = await transact(key(), (v) => ({
       ...v,
@@ -1762,6 +1800,7 @@ function restorePlacementForm() {
   if (!placementWarning) return;
   const form = placementWarning;
   placementWarning = null;
+  panel.setAttribute('aria-labelledby', 'panel-title');
   panel.querySelector('.placement-warning')?.remove();
   for (const child of Array.from(panel.children)) child.hidden = false;
   form.querySelector('button:not([type])').focus();
@@ -1779,6 +1818,8 @@ function warnExternal(form) {
       button(t('返回修改'), 'cancel-external'),
       button(t('确认放到外挂'), 'confirm-external', '', 'primary'),
     );
+  confirmation.querySelector('h2').id = 'placement-title';
+  panel.setAttribute('aria-labelledby', 'placement-title');
   panel.prepend(confirmation);
   confirmation.querySelector('button').focus();
 }
@@ -2040,7 +2081,15 @@ panel.addEventListener('cancel', (e) => {
     restorePlacementForm();
   }
 });
-window.addEventListener('hashchange', render);
+$('.skip-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  main.focus();
+});
+window.addEventListener('hashchange', () => {
+  render();
+  main.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+});
 window.addEventListener('online', () => queue(30));
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) queue(30);

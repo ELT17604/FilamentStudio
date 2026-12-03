@@ -12,6 +12,7 @@
     <title>Filament Studio</title>
   </head>
   <body>
+    <a class="skip-link" href="#app">跳到主要内容</a>
     <div class="layout">
       <aside>
         <header class="brand-header">
@@ -23,9 +24,8 @@
           <div class="brand-meta"><span>v0.1.2</span><span>©2026 ELT Group</span></div>
         </header>
         <nav id="nav" aria-label="主导航"></nav>
-        <span class="local" id="local-description">● 设备本地存储</span>
       </aside>
-      <main id="app" aria-busy="true"><p>正在打开库存…</p></main>
+      <main id="app" tabindex="-1" aria-busy="true"><p>正在打开库存…</p></main>
     </div>
     <dialog id="panel"></dialog>
     <p role="status" id="toast"></p>
