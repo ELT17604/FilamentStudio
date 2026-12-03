@@ -1359,16 +1359,9 @@ video {
 }
 
 .skip-link {
-  position: fixed;
-  inset: var(--space-sm) auto auto var(--space-sm);
-  z-index: 5;
   padding: var(--space-md);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  transform: translateY(calc(-100% - var(--space-lg)));
-}
-.skip-link:focus {
-  transform: none;
 }
 .about-brand {
   display: flex;

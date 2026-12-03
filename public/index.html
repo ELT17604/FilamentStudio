@@ -8,6 +8,17 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <link rel="manifest" href="./app.webmanifest" />
+    <!-- Keep the keyboard shortcut hidden even if an older worker serves the stylesheet. -->
+    <style>
+      .skip-link {
+        position: fixed;
+        inset: 8px auto auto 8px;
+        z-index: 5;
+      }
+      .skip-link:not(:focus) {
+        clip-path: inset(50%);
+      }
+    </style>
     <link rel="stylesheet" href="./style.css" />
     <title>Filament Studio</title>
   </head>

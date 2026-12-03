@@ -1,4 +1,4 @@
-const cacheName = 'filament-studio-v0.1.2-ui3';
+const cacheName = 'filament-studio-v0.1.2-ui4';
 const paths = [
   './',
   './app.js',
