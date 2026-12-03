@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 80">
+  <rect width="80" height="80" rx="12" fill="#102521" />
+  <circle cx="40" cy="40" r="25.5" fill="#a6e8c9" />
+  <circle cx="40" cy="40" r="9.6" fill="#102521" />
+  <g fill="none" stroke="#77c9aa" stroke-width=".4" opacity=".65">
+    <circle cx="40" cy="40" r="10" />
+    <circle cx="40" cy="40" r="11.25" />
+    <circle cx="40" cy="40" r="12.5" />
+    <circle cx="40" cy="40" r="13.75" />
+    <circle cx="40" cy="40" r="15" />
+    <circle cx="40" cy="40" r="16.25" />
+    <circle cx="40" cy="40" r="17.5" />
+    <circle cx="40" cy="40" r="18.75" />
+    <circle cx="40" cy="40" r="20" />
+    <circle cx="40" cy="40" r="21.25" />
+    <circle cx="40" cy="40" r="22.5" />
+    <circle cx="40" cy="40" r="23.75" />
+    <circle cx="40" cy="40" r="25" />
+  </g>
+  <text x="96" y="50" fill="#40594d" font-family="system-ui, sans-serif" font-size="28" font-weight="650">Filament Studio</text>
+</svg>

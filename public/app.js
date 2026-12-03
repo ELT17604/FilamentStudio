@@ -11,6 +11,8 @@ import {
   pageHeading,
   sectionHeading,
   emptyState,
+  themePreference,
+  applyTheme,
 } from './ui.js';
 import { sameInventory, mergeInventory, syncPlan } from './sync.js';
 import { sources, materialChoices, families } from './material-data.js';
@@ -57,6 +59,8 @@ const icons = {
   bar_chart: 'M4 20h16 M6 16v-5 M12 16V6 M18 16v-8',
   settings:
     'M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',
+  up: 'M12 19V5 M5 12l7-7 7 7',
+  down: 'M12 5v14 M5 12l7 7 7-7',
   unopened: 'M4 7l8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10 M8 5l8 4',
   storage: 'M4 5h16v14H4z M4 10h16 M10 14h4',
 };
@@ -183,8 +187,10 @@ async function save(change, ok = t('已保存')) {
 }
 function sheet(title, body) {
   stopCamera();
-  if (!panel.open) panel.showModal();
   panel.innerHTML = sectionHeading(title, button(t('关闭'), 'close')) + body;
+  panel.querySelector('h2').id = 'panel-title';
+  panel.setAttribute('aria-labelledby', 'panel-title');
+  if (!panel.open) panel.showModal();
 }
 function form(title, kind, body, key = '', label = t('保存')) {
   sheet(
@@ -220,7 +226,7 @@ function card(s) {
     dryAge(s) +
     '</p><div class="track" role="progressbar" aria-label="' +
     t('余量') +
-    '" aria-valuenow="' +
+    '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
     pct(s) +
     '"><i style="width:' +
     pct(s) +
@@ -268,7 +274,9 @@ function ams(dev) {
                 t('耗材余量') +
                 '">' +
                 pct(s) +
-                '%</meter><small class="slot-brand">' +
+                '%</meter><small class="slot-percent">' +
+                pct(s) +
+                '%</small><small class="slot-brand">' +
                 escapeHtml(s.brand) +
                 '</small>'
               : ''),
@@ -406,8 +414,8 @@ function places() {
           '</small></div>' +
           '<div class="actions storage-controls">' +
           button(t('查看卷盘'), 'filter-place', p.id) +
-          order(t('上移'), '↑', 'place-up', index === 0) +
-          order(t('下移'), '↓', 'place-down', index === places.length - 1) +
+          order(t('上移'), draw('up'), 'place-up', index === 0) +
+          order(t('下移'), draw('down'), 'place-down', index === places.length - 1) +
           '</div></section>'
         );
       })
@@ -488,7 +496,7 @@ function settings() {
     pageHeading(t('设置'), t('管理云同步、备份和应用安装。')) +
     grid([
       '<section class="card stack"><h2>' +
-        t('语言') +
+        t('外观与语言') +
         '</h2><p class="muted">' +
         t('仅保存在此设备。') +
         '</p>' +
@@ -503,6 +511,13 @@ function settings() {
           ]
             .map(([value, label]) => option(value, label, languagePreference()))
             .join(''),
+        ) +
+        select(
+          t('主题'),
+          'theme',
+          options(['auto', 'light', 'dark'], themePreference(), (value) =>
+            t({ auto: '系统主题', light: '浅色', dark: '深色' }[value]),
+          ),
         ) +
         '</section>',
       t('<section class="card stack"><h2>云同步') +
@@ -572,6 +587,8 @@ function render() {
     )
     .join('');
   const selected = route === 'guide' && state.data.spools.find((x) => x.id === ref);
+  main.removeAttribute('aria-busy');
+  main.dataset.page = selected ? 'guide' : p;
   main.innerHTML = selected ? guidePage(selected) : { home, stock, places, stats, settings }[p]();
 }
 const optionsDamp = (value) =>
@@ -736,7 +753,7 @@ function detail(s) {
             button(t('编辑'), 'edit', s.id),
             button(t('复制'), 'duplicate', s.id),
             button(t('归档'), 'archive', s.id),
-            button(t('移到回收站'), 'trash', s.id),
+            button(t('移到回收站'), 'trash', s.id, 'danger'),
           )) +
       '<a class="guide-link" href="#guide/' +
       encodeURIComponent(s.id) +
@@ -870,7 +887,7 @@ function drySheet(s) {
       '</p></div>' +
       deviceChoice(s) +
       '<div class="wide">' +
-      button(t('一键记录完全烘干'), 'dry-now', s.id, 'primary') +
+      button(t('一键记录完全烘干'), 'dry-now', s.id) +
       '</div>' +
       t('<details class="wide"><summary>填写烘干参数</summary><div class="forms">') +
       field(t('完成时间'), 'at', localTime(), 'datetime-local', 'required') +
@@ -1933,6 +1950,10 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', async (e) => {
   const input = e.target;
   try {
+    if (input.name === 'theme') {
+      applyTheme(input.value);
+      return;
+    }
     if (input.name === 'language') {
       setLanguage(input.value);
       message = '';
@@ -2059,9 +2080,11 @@ async function boot() {
       );
     }
   } catch (e) {
+    main.removeAttribute('aria-busy');
     main.textContent = t(e.message);
   }
 }
+applyTheme(themePreference(), false);
 document.documentElement.lang = currentLocale();
 main.textContent = t('正在打开库存') + '…';
 window.addEventListener('languagechange', () => {

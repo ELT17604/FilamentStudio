@@ -38,5 +38,30 @@ export function sectionHeading(title, controls = '') {
 }
 
 export function emptyState(title, description = '', controls = '') {
-  return `<section class="empty-state"><h3>${title}</h3><p class="muted">${description}</p>${controls}</section>`;
+  return `<section class="empty-state"><h3>${title}</h3>${description ? `<p class="muted">${description}</p>` : ''}${controls}</section>`;
+}
+
+const themeKey = 'filament-theme';
+const themes = ['auto', 'light', 'dark'];
+
+export function themePreference() {
+  try {
+    const saved = globalThis.localStorage?.getItem(themeKey);
+    return themes.includes(saved) ? saved : 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+
+export function applyTheme(preference, persist = true) {
+  const theme = themes.includes(preference) ? preference : 'auto';
+  if (theme === 'auto') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+  if (!persist) return;
+  try {
+    if (theme === 'auto') localStorage.removeItem(themeKey);
+    else localStorage.setItem(themeKey, theme);
+  } catch {
+    // The current document still honors the selected theme.
+  }
 }
